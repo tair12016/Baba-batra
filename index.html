@@ -396,13 +396,13 @@
 
   <script>
     const TIERS = [
-      { pts: 10,  name: "שוקי בראי",        cls: "t10",  emoji: "⬜" },
-      { pts: 15,  name: "אספמיא",           cls: "t15",  emoji: "🟦" },
-      { pts: 20,  name: "רוכל",             cls: "t20",  emoji: "🟩" },
-      { pts: 35,  name: "טרוד בשוק",        cls: "t35",  emoji: "🟨" },
-      { pts: 60,  name: "איתו במדינה",      cls: "t60",  emoji: "🟧" },
-      { pts: 80,  name: "התבוננות על הבית", cls: "t80",  emoji: "🟥" },
-      { pts: 100, name: "שיכוני גוואי",     cls: "t100", emoji: "👑" }
+      { pts: 10,  name: "שוקי בראי",        cls: "t10",  emoji: "🥷🥷" },
+      { pts: 15,  name: "אספמיא",           cls: "t15",  emoji: "🗺️" },
+      { pts: 20,  name: "רוכל",             cls: "t20",  emoji: "💰" },
+      { pts: 35,  name: "טרוד בשוק",        cls: "t35",  emoji: "🥴 },
+      { pts: 60,  name: "איתו במדינה",      cls: "t60",  emoji: "🧑‍🤝‍🧑 },
+      { pts: 80,  name: "התבוננות על הבית", cls: "t80",  emoji: "👀" },
+      { pts: 100, name: "שיכוני גוואי",     cls: "t100", emoji: "🏡" }
     ];
 
     function getTier(pts) {
@@ -837,7 +837,7 @@
     document.getElementById('shareBtn').addEventListener('click', () => {
       const rank = getRankByTotal(score);
       const emojis = results.map(r => r.matched ? getTier(r.pts).emoji : '❌').join('');
-      const shareText = `אספמיא - בבא בתרא כח–ל\nציון: ${score}/700 (${rank.name})\n${emojis}`;
+      const shareText = `שיכוני גוואי- בבא בתרא כח–ל\nציון: ${score}/700 (${rank.name})\n${emojis}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareText).then(() => {
           document.getElementById('shareMsg').textContent = 'התוצאה הועתקה ללוח! אפשר להדביק ולשתף.';
