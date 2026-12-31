@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>אספמיא - בבא בתרא כח–ל</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #5c6660;
+      --accent: #2c5f4e;
+      --accent-dark: #1f4437;
+      --gold: #c9922b;
+      --danger: #b83a2d;
+      --border: #dfd8cc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Heebo", "Rubik", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      color: var(--accent-dark);
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .hidden { display: none !important; }
+
+    .tiers-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .tier-chip {
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: var(--accent-dark); }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: #ece6dc;
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: #dfd7c9; }
+    .btn-full { width: 100%; }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .hud .score-badge {
+      background: #eaf2ef;
+      color: var(--accent-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+    }
+
+    .timer-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e6dfd4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.1s linear, background 0.2s;
+    }
+
+    .timer-text {
+      text-align: left;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent-dark);
+      margin-bottom: 14px;
+    }
+
+    .question-box {
+      background: #fbf9f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .q-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .q-title {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 13px 15px;
+      font-size: 1.08rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      min-height: 28px;
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.98rem;
+    }
+
+    .feedback.err { color: var(--danger); }
+    .feedback.ok { color: var(--accent-dark); }
+
+    .tries-list {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .try-tag {
+      background: #fbeae8;
+      color: var(--danger);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      text-decoration: line-through;
+    }
+
+    .summary-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .summary-score {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--accent-dark);
+      margin: 6px 0;
+    }
+
+    .summary-rank {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-top: 4px;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .result-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fdfcfa;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .result-q {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .result-pts {
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .result-ans {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .fact-box {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #fff6e0;
+      border-right: 4px solid var(--gold);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #5b4110;
+    }
+
+    details {
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .pool-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pool-item {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    /* Tier colors */
+    .t10  { background: #eef1ef; color: #3d4842; }
+    .t15  { background: #e8eef4; color: #2b4560; }
+    .t20  { background: #e4f2eb; color: #22543d; }
+    .t35  { background: #edf5d8; color: #3d5a11; }
+    .t60  { background: #fff0d1; color: #7a4d06; }
+    .t80  { background: #fce2d5; color: #8c3111; }
+    .t100 { background: #2c5f4e; color: #fff6dc; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>אספמיא</h1>
+      <p>משחק ניחוש בסגנון הבוידעם על מסכת בבא בתרא (חזקת הבתים), דפים כח–ל</p>
+    </header>
+
+    <!-- מסך פתיחה -->
+    <div id="startScreen" class="card">
+      <p style="margin-top:0; line-height:1.6;">
+        לפניך <strong>7 שאלות</strong>. לכל שאלה עומדות <strong>30 שניות</strong>. הקלד תשובה אחת מתוך המאגר – ככל שהיא נדירה יותר ומדורגת גבוה יותר במדרג המקומות, כך תקבל יותר נקודות (עד <strong>700 נקודות</strong> בסך הכול).
+      </p>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;">
+        מערכת הקלט סלחנית לכתיב מלא/חסר, גרשיים, רווחים מיותרים, ה׳ הידיעה והקלדה בשוגג במקלדת אנגלית.
+      </p>
+      <div class="tiers-preview" id="tiersPreview"></div>
+      <button class="btn btn-full" id="startBtn">התחל משחק</button>
+    </div>
+
+    <!-- מסך משחק -->
+    <div id="gameScreen" class="card hidden">
+      <div class="hud">
+        <span id="qProgress">שאלה 1 מתוך 7</span>
+        <span class="score-badge">ניקוד: <span id="currentScore">0</span></span>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+      <div class="timer-text"><span id="timerSec">30</span> שניות</div>
+
+      <div class="question-box">
+        <div class="q-meta" id="qCategoryMeta"></div>
+        <h2 class="q-title" id="qTitle"></h2>
+      </div>
+
+      <form id="answerForm" autocomplete="off">
+        <div class="input-row">
+          <input type="text" id="answerInput" placeholder="הקלד תשובה ולחץ אנטר..." />
+          <button type="submit" class="btn">שלח</button>
+        </div>
+      </form>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="tries-list" id="triesList"></div>
+    </div>
+
+    <!-- מסך סיכום -->
+    <div id="summaryScreen" class="card hidden">
+      <div class="summary-header">
+        <div style="color:var(--muted); font-weight:700;">התוצאה הסופית שלך</div>
+        <div class="summary-score"><span id="finalScore">0</span> / 700</div>
+        <div id="finalRank" class="summary-rank"></div>
+      </div>
+
+      <div class="results-list" id="resultsList"></div>
+
+      <div class="actions-row">
+        <button class="btn" id="shareBtn">העתק תוצאה לשיתוף</button>
+        <button class="btn btn-secondary" id="restartBtn">שחק שוב</button>
+      </div>
+      <div class="feedback ok" id="shareMsg" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const TIERS = [
+      { pts: 10,  name: "שוקי בראי",        cls: "t10",  emoji: "⬜" },
+      { pts: 15,  name: "אספמיא",           cls: "t15",  emoji: "🟦" },
+      { pts: 20,  name: "רוכל",             cls: "t20",  emoji: "🟩" },
+      { pts: 35,  name: "טרוד בשוק",        cls: "t35",  emoji: "🟨" },
+      { pts: 60,  name: "איתו במדינה",      cls: "t60",  emoji: "🟧" },
+      { pts: 80,  name: "התבוננות על הבית", cls: "t80",  emoji: "🟥" },
+      { pts: 100, name: "שיכוני גוואי",     cls: "t100", emoji: "👑" }
+    ];
+
+    function getTier(pts) {
+      return TIERS.find(t => t.pts === pts) || TIERS[0];
+    }
+
+    // 7 הקטגוריות והתשובות מדורגות בדיוק לפי הסדר שהזין המשתמש (מ-10 עד 100)
+    const QUESTIONS = [
+      {
+        id: 1,
+        title: "שם של אמורא (בבא בתרא כח–ל)",
+        answers: [
+          { text: "רב הונא", pts: 10 },
+          { text: "רבא", pts: 10 },
+          { text: "רב נחמן", pts: 10 },
+          { text: "אביי", pts: 15 },
+          { text: "מר זוטא", pts: 15, aliases: ["מר זוטרא"] },
+          { text: "רב יוסף", pts: 20 },
+          { text: "הולכי אושא", pts: 20 },
+          { text: "רב חמא", pts: 35 },
+          { text: "רב אשי", pts: 35 },
+          { text: "רב ביבי", pts: 60 },
+          { text: "רב יימר", pts: 60 },
+          { text: "רב עוירא", pts: 80 },
+          { text: "רמי בר חמא", pts: 80 },
+          { text: "רב עוקבא בר חמא", pts: 100 },
+          { text: "חמא", pts: 100 },
+          { text: "רב יהושע", pts: 100, fact: "הוזכר בדיון על חזקה ומחאה בפרק חזקת הבתים (בבא בתרא כח–ל)." }
+        ]
+      },
+      {
+        id: 2,
+        title: "דבר שחזקתו שלוש שנים מיום ליום",
+        answers: [
+          { text: "בתים", pts: 10 },
+          { text: "בורות", pts: 10 },
+          { text: "שיחין", pts: 15 },
+          { text: "כל שהוא עושה פירות תדיר", pts: 15 },
+          { text: "מערות", pts: 20 },
+          { text: "שובכות", pts: 20 },
+          { text: "מרחצאות", pts: 35 },
+          { text: "בית הבדין", pts: 60, aliases: ["בית הבד"] },
+          { text: "בית השלחין", pts: 80 },
+          { text: "העבדים", pts: 80, aliases: ["עבדים"] },
+          { text: "שפחה", pts: 100 },
+          { text: "שפחות", pts: 100, fact: "במשנה הפותחת של פרק חזקת הבתים (בבא בתרא כח ע\"א) מנויים נכסים שעושים פירות תדיר וחזקתם ג' שנים מיום ליום." }
+        ]
+      },
+      {
+        id: 3,
+        title: "מניין לחזקה שלוש שנים?",
+        answers: [
+          { text: "שור המועד", pts: 10 },
+          { text: "פסוק", pts: 10 },
+          { text: "מיזדהר איניש בשטריה", pts: 15, aliases: ["מזדהר איניש בשטריה", "מזדהר אינש בשטריה"] },
+          { text: "שטר", pts: 20 },
+          { text: "היזהרות בשטר", pts: 20 },
+          { text: "מחילה", pts: 35 },
+          { text: "מחיל איניש", pts: 35 },
+          { text: "קפיד", pts: 60 },
+          { text: "קפיד איניש", pts: 80 },
+          { text: "שדות בכסף יקנו", pts: 100 },
+          { text: "שדות בכסף יקנו וכתוב בספר וחתום", pts: 100, fact: "ירמיהו לב, מד – מקור לדעות בגמרא (בבא בתרא כח–כט) בעניין שמירת השטר ושלוש שנות חזקה." }
+        ]
+      },
+      {
+        id: 4,
+        title: "מספרים המופיעים בסוגיות דפים כח–ל",
+        answers: [
+          { text: "3", pts: 10, aliases: ["שלוש", "שלש", "ג"] },
+          { text: "1", pts: 10, aliases: ["אחד", "אחת", "א"] },
+          { text: "2", pts: 15, aliases: ["שתיים", "שנים", "ב"] },
+          { text: "30", pts: 15, aliases: ["שלושים", "ל"] },
+          { text: "5,4,6", pts: 20, aliases: ["4", "5", "6", "4,5,6", "5 4 6", "4 5 6"] },
+          { text: "18", pts: 35, aliases: ["יח"] },
+          { text: "90", pts: 35, aliases: ["צ"] },
+          { text: "14", pts: 60, aliases: ["יד"] },
+          { text: "12", pts: 60, aliases: ["יב"] },
+          { text: "10", pts: 80, aliases: ["עשר", "י"] },
+          { text: "11", pts: 80, aliases: ["יא"] },
+          { text: "0.51", pts: 100 },
+          { text: "10.2", pts: 100, fact: "מספרים ושיעורים המופיעים בחישובי השנים והחודשים של חזקת קרקע (בבא בתרא כח–ל)." }
+        ]
+      },
+      {
+        id: 5,
+        title: "דברים שאפשר לעשות כדי לייצר חזקה שאינם אכילה רציפה (בלשון הגמרא)",
+        answers: [
+          { text: "גדר את גדרו", pts: 10 },
+          { text: "פרץ את פצימיו", pts: 15 },
+          { text: "כנס את קיצו", pts: 20, aliases: ["כניס את קיצו", "כינס את קיצו"] },
+          { text: "מסק את זיתיו", pts: 35 },
+          { text: "תלתא פירי בתלתין ירחי", pts: 60 },
+          { text: "משטחא בה פירא", pts: 80 },
+          { text: "אוקמי בה חויתא", pts: 100 },
+          { text: "שותפות עם עיטרא", pts: 100, fact: "שימוש ייחודי בשדה או בקרקע המעיד על בעלות וחזקה גם ללא אכילת פירות רציפה (בבא בתרא כח–ל)." }
+        ]
+      },
+      {
+        id: 6,
+        title: "מקומות שיש להם חזקה שונה (גם לדעת אדם ספציפי)",
+        answers: [
+          { text: "חנותא דמחוזא", pts: 10 },
+          { text: "אתרא דמוברי באגי", pts: 15 },
+          { text: "שדה הבעל", pts: 20 },
+          { text: "שדה האילן", pts: 35 },
+          { text: "דאיכא דמובר ואיכא דלא מובר", pts: 60 },
+          { text: "צונמא", pts: 80 },
+          { text: "בתים", pts: 100, fact: "דין חזקה בבתים ובקרקעות מיוחדים משתנה לפי טיב המקום ושימוש האנשים בו (בבא בתרא כח–ל)." }
+        ]
+      },
+      {
+        id: 7,
+        title: "דמויות",
+        answers: [
+          { text: "לוקח", pts: 10 },
+          { text: "מוכר", pts: 10 },
+          { text: "בר אלישיב", pts: 10 },
+          { text: "בר סיסין", pts: 15 },
+          { text: "מרא קמא", pts: 15 },
+          { text: "מחזיק", pts: 15 },
+          { text: "חברך דחברא", pts: 20 },
+          { text: "חברא", pts: 20 },
+          { text: "שיבבי", pts: 20 },
+          { text: "שוכרים", pts: 35 },
+          { text: "רוכלין", pts: 35 },
+          { text: "רוכלין המחזרין בעיירות", pts: 35 },
+          { text: "שור המועד", pts: 60 },
+          { text: "נביא", pts: 60 },
+          { text: "האי גברא", pts: 60 },
+          { text: "דיינים", pts: 80 },
+          { text: "דייני דשיפלי", pts: 80 },
+          { text: "אמה", pts: 80 },
+          { text: "שפחה", pts: 100 },
+          { text: "המוציא", pts: 100 },
+          { text: "פלניא", pts: 100, fact: "כינוי כללי לאדם בסוגיה (בבא בתרא כח–ל)." }
+        ]
+      }
+    ];
+
+    // מיפוי מקלדת אנגלית -> עברית
+    const ENG_TO_HEB = {
+      q: '/', w: "'", e: 'ק', r: 'ר', t: 'א', y: 'ט', u: 'ו', i: 'ן', o: 'ם', p: 'פ',
+      a: 'ש', s: 'ד', d: 'ג', f: 'כ', g: 'ע', h: 'י', j: 'ח', k: 'ל', l: 'ך', ';': 'ף',
+      z: 'ז', x: 'ס', c: 'ב', v: 'ה', b: 'נ', n: 'מ', m: 'צ', ',': 'ת', '.': 'ץ'
+    };
+
+    function engToHeb(str) {
+      return str.toLowerCase().split('').map(ch => ENG_TO_HEB[ch] || ch).join('');
+    }
+
+    function normalizeHebrew(str) {
+      let s = (str || '').trim().toLowerCase();
+      // הסרת ניקוד, גרשיים, פיסוק ורווחים כפולים
+      s = s.replace(/[\u0591-\u05C7]/g, '');
+      s = s.replace(/["'״׳`]/g, '');
+      s = s.replace(/\s+/g, ' ').trim();
+      // איחוד אותיות סופיות לצורך השוואה סלחנית
+      const finals = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+      s = s.split('').map(c => finals[c] || c).join('');
+      // סלחנות קלה לכתיב מלא/חסר (הסרת י' ו-ו' רק במילים ארוכות מ-2 אותיות? נשתמש בשתי גרסאות)
+      return s;
+    }
+
+    function stripMatres(s) {
+      return s.replace(/[יו]/g, '');
+    }
+
+    function removeLeadingHe(s) {
+      return s.split(' ').map(w => (w.length > 2 && w.startsWith('ה')) ? w.slice(1) : w).join(' ');
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function matchesAnswer(userRaw, answerObj) {
+      const candidates = [answerObj.text, ...(answerObj.aliases || [])];
+      const variants = [userRaw];
+      if (/[a-zA-Z]/.test(userRaw)) {
+        variants.push(engToHeb(userRaw));
+      }
+
+      for (const v of variants) {
+        const nu = normalizeHebrew(v);
+        if (!nu) continue;
+        const nuNoHe = removeLeadingHe(nu);
+        const nuStripped = stripMatres(nuNoHe);
+
+        for (const cand of candidates) {
+          const nc = normalizeHebrew(cand);
+          const ncNoHe = removeLeadingHe(nc);
+          const ncStripped = stripMatres(ncNoHe);
+
+          if (nu === nc || nuNoHe === ncNoHe) return true;
+          // התאמת כתיב מלא/חסר למילים עבריות
+          if (!/^\d/.test(cand) && ncStripped.length >= 2 && nuStripped === ncStripped) return true;
+          // סלחנות לטעות הקלדה אחת במילים ארוכות
+          if (!/^\d/.test(cand) && nc.length >= 5 && levenshtein(nuNoHe, ncNoHe) <= 1) return true;
+        }
+      }
+      return false;
+    }
+
+    function findMatch(userRaw, question) {
+      // חיפוש מהתשובה המדויקת ביותר (או הגבוהה בניקוד אם יש כפילות)
+      const sorted = [...question.answers].sort((a, b) => b.pts - a.pts);
+      for (const ans of sorted) {
+        if (matchesAnswer(userRaw, ans)) return ans;
+      }
+      return null;
+    }
+
+    // State
+    let qIndex = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timerInterval = null;
+    let results = [];
+    let wrongTries = [];
+
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const summaryScreen = document.getElementById('summaryScreen');
+    const tiersPreview = document.getElementById('tiersPreview');
+    const startBtn = document.getElementById('startBtn');
+    const qProgress = document.getElementById('qProgress');
+    const currentScore = document.getElementById('currentScore');
+    const timerBar = document.getElementById('timerBar');
+    const timerSec = document.getElementById('timerSec');
+    const qCategoryMeta = document.getElementById('qCategoryMeta');
+    const qTitle = document.getElementById('qTitle');
+    const answerForm = document.getElementById('answerForm');
+    const answerInput = document.getElementById('answerInput');
+    const feedback = document.getElementById('feedback');
+    const triesList = document.getElementById('triesList');
+
+    // Render tiers on start screen
+    TIERS.forEach(t => {
+      const div = document.createElement('div');
+      div.className = `tier-chip ${t.cls}`;
+      div.innerHTML = `<span>${t.emoji} ${t.name}</span><span>${t.pts} נק׳</span>`;
+      tiersPreview.appendChild(div);
+    });
+
+    function startGame() {
+      qIndex = 0;
+      score = 0;
+      results = [];
+      startScreen.classList.add('hidden');
+      summaryScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerInterval);
+      wrongTries = [];
+      triesList.innerHTML = '';
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      answerInput.value = '';
+      answerInput.disabled = false;
+
+      const q = QUESTIONS[qIndex];
+      qProgress.textContent = `שאלה ${qIndex + 1} מתוך ${QUESTIONS.length}`;
+      currentScore.textContent = score;
+      qCategoryMeta.textContent = `קטגוריה ${qIndex + 1}`;
+      qTitle.textContent = q.title;
+
+      timeLeft = 30;
+      updateTimerUI();
+      answerInput.focus();
+
+      const startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        timeLeft = Math.max(0, 30 - elapsed);
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      const pct = (timeLeft / 30) * 100;
+      timerBar.style.width = `${pct}%`;
+      timerSec.textContent = Math.ceil(timeLeft);
+      if (timeLeft <= 7) {
+        timerBar.style.background = 'var(--danger)';
+        timerSec.style.color = 'var(--danger)';
+      } else {
+        timerBar.style.background = 'var(--accent)';
+        timerSec.style.color = 'var(--accent-dark)';
+      }
+    }
+
+    function handleTimeout() {
+      answerInput.disabled = true;
+      results.push({
+        question: QUESTIONS[qIndex],
+        matched: null,
+        pts: 0
+      });
+      nextQuestionDelay('הזמן נגמר! עוברים לשאלה הבאה...', false);
+    }
+
+    function nextQuestionDelay(msg, isOk) {
+      feedback.textContent = msg;
+      feedback.className = `feedback ${isOk ? 'ok' : 'err'}`;
+      setTimeout(() => {
+        qIndex++;
+        if (qIndex < QUESTIONS.length) {
+          loadQuestion();
+        } else {
+          showSummary();
+        }
+      }, 1100);
+    }
+
+    answerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (answerInput.disabled) return;
+      const val = answerInput.value.trim();
+      if (!val) return;
+
+      const q = QUESTIONS[qIndex];
+      const match = findMatch(val, q);
+
+      if (match) {
+        clearInterval(timerInterval);
+        answerInput.disabled = true;
+        score += match.pts;
+        currentScore.textContent = score;
+        const tier = getTier(match.pts);
+        results.push({
+          question: q,
+          matched: match,
+          pts: match.pts
+        });
+        nextQuestionDelay(`יפה! "${match.text}" — ${tier.name} (+${match.pts} נק׳)`, true);
+      } else {
+        wrongTries.push(val);
+        const tag = document.createElement('span');
+        tag.className = 'try-tag';
+        tag.textContent = val;
+        triesList.appendChild(tag);
+        feedback.textContent = 'לא במאגר, נסה שוב!';
+        feedback.className = 'feedback err';
+        answerInput.value = '';
+        answerInput.focus();
+      }
+    });
+
+    function getRankByTotal(total) {
+      if (total >= 580) return getTier(100);
+      if (total >= 450) return getTier(80);
+      if (total >= 340) return getTier(60);
+      if (total >= 220) return getTier(35);
+      if (total >= 130) return getTier(20);
+      if (total >= 60)  return getTier(15);
+      return getTier(10);
+    }
+
+    function showSummary() {
+      gameScreen.classList.add('hidden');
+      summaryScreen.classList.remove('hidden');
+      document.getElementById('shareMsg').textContent = '';
+
+      document.getElementById('finalScore').textContent = score;
+      const rank = getRankByTotal(score);
+      const rankEl = document.getElementById('finalRank');
+      rankEl.textContent = `${rank.emoji} הגעת אל: ${rank.name}`;
+      rankEl.className = `summary-rank ${rank.cls}`;
+
+      const list = document.getElementById('resultsList');
+      list.innerHTML = '';
+
+      results.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        const tier = r.matched ? getTier(r.pts) : null;
+
+        const ptsBadge = tier
+          ? `<span class="result-pts ${tier.cls}">${tier.emoji} ${tier.name} (+${r.pts})</span>`
+          : `<span class="result-pts t10" style="color:var(--danger);">0 נק׳</span>`;
+
+        const ansLine = r.matched
+          ? `התשובה שלך: <strong>${r.matched.text}</strong>`
+          : `לא התקבלה תשובה בזמן.`;
+
+        const factLine = (r.matched && r.matched.fact)
+          ? `<div class="fact-box"><strong>עובדה ומקור:</strong> ${r.matched.fact}</div>`
+          : '';
+
+        const poolHtml = r.question.answers
+          .map(a => {
+            const t = getTier(a.pts);
+            return `<span class="pool-item ${t.cls}">${a.text} (${a.pts})</span>`;
+          }).join('');
+
+        div.innerHTML = `
+          <div class="result-top">
+            <div class="result-q">${idx + 1}. ${r.question.title}</div>
+            ${ptsBadge}
+          </div>
+          <div class="result-ans">${ansLine}</div>
+          ${factLine}
+          <details>
+            <summary>הצג את כל התשובות במאגר (${r.question.answers.length})</summary>
+            <div class="pool-grid">${poolHtml}</div>
+          </details>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const rank = getRankByTotal(score);
+      const emojis = results.map(r => r.matched ? getTier(r.pts).emoji : '❌').join('');
+      const shareText = `אספמיא - בבא בתרא כח–ל\nציון: ${score}/700 (${rank.name})\n${emojis}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => {
+          document.getElementById('shareMsg').textContent = 'התוצאה הועתקה ללוח! אפשר להדביק ולשתף.';
+        }).catch(() => {
+          alert(shareText);
+        });
+      } else {
+        alert(shareText);
+      }
+    });
+
+    startBtn.addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+  </script>
+</body>
+</html>
