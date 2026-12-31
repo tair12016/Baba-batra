@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>שיכוני גוואי - בבא בתרא כח–ל</title>
+  <title>שיכוני גוואי- בבא בתרא כח–ל</title>
   <style>
     :root {
       --bg: #f6f3ee;
@@ -332,7 +332,7 @@
 <body>
   <div class="app">
     <header>
-      <h1>שיכוני גוואי</h1>
+      <h1>אספמיא</h1>
       <p>משחק ניחוש בסגנון הבוידעם על מסכת בבא בתרא (חזקת הבתים), דפים כח–ל</p>
     </header>
 
@@ -402,7 +402,7 @@
       { pts: 35,  name: "טרוד בשוק",        cls: "t35",  emoji: "🥴" },
       { pts: 60,  name: "איתו במדינה",      cls: "t60",  emoji: "🧑‍🤝‍🧑" },
       { pts: 80,  name: "התבוננות על הבית", cls: "t80",  emoji: "👀" },
-      { pts: 100, name: "שיכוני גוואי",     cls: "t100", emoji: "🏡" }
+      { pts: 100, name: "שיכוני גוואי",     cls: "t100", emoji: "👑🏡" }
     ];
 
     function getTier(pts) {
@@ -663,5 +663,194 @@
     function startGame() {
       qIndex = 0;
       score = 0;
-      res
-תעזור לי לתקן את הקוד, ולהחליף את הרקע הבז בורוד בהיר ואת הכחול בורוד כהה
+      results = [];
+      startScreen.classList.add('hidden');
+      summaryScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerInterval);
+      wrongTries = [];
+      triesList.innerHTML = '';
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      answerInput.value = '';
+      answerInput.disabled = false;
+
+      const q = QUESTIONS[qIndex];
+      qProgress.textContent = `שאלה ${qIndex + 1} מתוך ${QUESTIONS.length}`;
+      currentScore.textContent = score;
+      qCategoryMeta.textContent = `קטגוריה ${qIndex + 1}`;
+      qTitle.textContent = q.title;
+
+      timeLeft = 30;
+      updateTimerUI();
+      answerInput.focus();
+
+      const startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        timeLeft = Math.max(0, 30 - elapsed);
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      const pct = (timeLeft / 30) * 100;
+      timerBar.style.width = `${pct}%`;
+      timerSec.textContent = Math.ceil(timeLeft);
+      if (timeLeft <= 7) {
+        timerBar.style.background = 'var(--danger)';
+        timerSec.style.color = 'var(--danger)';
+      } else {
+        timerBar.style.background = 'var(--accent)';
+        timerSec.style.color = 'var(--accent-dark)';
+      }
+    }
+
+    function handleTimeout() {
+      answerInput.disabled = true;
+      results.push({
+        question: QUESTIONS[qIndex],
+        matched: null,
+        pts: 0
+      });
+      nextQuestionDelay('הזמן נגמר! עוברים לשאלה הבאה...', false);
+    }
+
+    function nextQuestionDelay(msg, isOk) {
+      feedback.textContent = msg;
+      feedback.className = `feedback ${isOk ? 'ok' : 'err'}`;
+      setTimeout(() => {
+        qIndex++;
+        if (qIndex < QUESTIONS.length) {
+          loadQuestion();
+        } else {
+          showSummary();
+        }
+      }, 1100);
+    }
+
+    answerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (answerInput.disabled) return;
+      const val = answerInput.value.trim();
+      if (!val) return;
+
+      const q = QUESTIONS[qIndex];
+      const match = findMatch(val, q);
+
+      if (match) {
+        clearInterval(timerInterval);
+        answerInput.disabled = true;
+        score += match.pts;
+        currentScore.textContent = score;
+        const tier = getTier(match.pts);
+        results.push({
+          question: q,
+          matched: match,
+          pts: match.pts
+        });
+        nextQuestionDelay(`יפה! "${match.text}" — ${tier.name} (+${match.pts} נק׳)`, true);
+      } else {
+        wrongTries.push(val);
+        const tag = document.createElement('span');
+        tag.className = 'try-tag';
+        tag.textContent = val;
+        triesList.appendChild(tag);
+        feedback.textContent = 'לא במאגר, נסה שוב!';
+        feedback.className = 'feedback err';
+        answerInput.value = '';
+        answerInput.focus();
+      }
+    });
+
+    function getRankByTotal(total) {
+      if (total >= 580) return getTier(100);
+      if (total >= 450) return getTier(80);
+      if (total >= 340) return getTier(60);
+      if (total >= 220) return getTier(35);
+      if (total >= 130) return getTier(20);
+      if (total >= 60)  return getTier(15);
+      return getTier(10);
+    }
+
+    function showSummary() {
+      gameScreen.classList.add('hidden');
+      summaryScreen.classList.remove('hidden');
+      document.getElementById('shareMsg').textContent = '';
+
+      document.getElementById('finalScore').textContent = score;
+      const rank = getRankByTotal(score);
+      const rankEl = document.getElementById('finalRank');
+      rankEl.textContent = `${rank.emoji} הגעת אל: ${rank.name}`;
+      rankEl.className = `summary-rank ${rank.cls}`;
+
+      const list = document.getElementById('resultsList');
+      list.innerHTML = '';
+
+      results.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        const tier = r.matched ? getTier(r.pts) : null;
+
+        const ptsBadge = tier
+          ? `<span class="result-pts ${tier.cls}">${tier.emoji} ${tier.name} (+${r.pts})</span>`
+          : `<span class="result-pts t10" style="color:var(--danger);">0 נק׳</span>`;
+
+        const ansLine = r.matched
+          ? `התשובה שלך: <strong>${r.matched.text}</strong>`
+          : `לא התקבלה תשובה בזמן.`;
+
+        const factLine = (r.matched && r.matched.fact)
+          ? `<div class="fact-box"><strong>עובדה ומקור:</strong> ${r.matched.fact}</div>`
+          : '';
+
+        const poolHtml = r.question.answers
+          .map(a => {
+            const t = getTier(a.pts);
+            return `<span class="pool-item ${t.cls}">${a.text} (${a.pts})</span>`;
+          }).join('');
+
+        div.innerHTML = `
+          <div class="result-top">
+            <div class="result-q">${idx + 1}. ${r.question.title}</div>
+            ${ptsBadge}
+          </div>
+          <div class="result-ans">${ansLine}</div>
+          ${factLine}
+          <details>
+            <summary>הצג את כל התשובות במאגר (${r.question.answers.length})</summary>
+            <div class="pool-grid">${poolHtml}</div>
+          </details>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const rank = getRankByTotal(score);
+      const emojis = results.map(r => r.matched ? getTier(r.pts).emoji : '❌').join('');
+      const shareText = `שיכוני גוואי - בבא בתרא כח–ל\nציון: ${score}/700 (${rank.name})\n${emojis}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => {
+          document.getElementById('shareMsg').textContent = 'התוצאה הועתקה ללוח! אפשר להדביק ולשתף.';
+        }).catch(() => {
+          alert(shareText);
+        });
+      } else {
+        alert(shareText);
+      }
+    });
+
+    startBtn.addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+  </script>
+</body>
+</html>
